@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .chat-bubble-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .chat-bubble-bot {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .typing-indicator {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-6xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <span class="text-white text-xl font-bold">🎓</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Campus AI Assistant</h1>
+                        <p class="text-gray-600 text-sm">Your 24/7 campus information companion</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-green-100 px-3 py-1 rounded-full">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-green-700 text-sm font-medium">Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Quick Actions Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button onclick="sendQuickQuery('What are today\'s dining hall hours?')" class="w-full text-left p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">🍽️</span>
+                                <span class="text-sm font-medium text-gray-700">Dining Hours</span>
+                            </div>
+                        </button>
+                        <button onclick="sendQuickQuery('Show me library study room availability')" class="w-full text-left p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">📚</span>
+                                <span class="text-sm font-medium text-gray-700">Library Rooms</span>
+                            </div>
+                        </button>
+                        <button onclick="sendQuickQuery('How do I register for classes?')" class="w-full text-left p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">📝</span>
+                                <span class="text-sm font-medium text-gray-700">Registration</span>
+                            </div>
+                        </button>
+                        <button onclick="sendQuickQuery('Where is the fitness center?')" class="w-full text-left p-3 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">🏋️</span>
+                                <span class="text-sm font-medium text-gray-700">Facilities</span>
+                            </div>
+                        </button>
+                        <button onclick="sendQuickQuery('What events are happening this week?')" class="w-full text-left p-3 bg-pink-50 hover:bg-pink-100 rounded-lg transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">🎉</span>
+                                <span class="text-sm font-medium text-gray-700">Events</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Campus Stats -->
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Campus Stats</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Students Online</span>
+                            <span class="font-semibold text-green-600">2,847</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Library Occupancy</span>
+                            <span class="font-semibold text-blue-600">67%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Dining Halls Open</span>
+                            <span class="font-semibold text-purple-600">4/5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                <span class="text-white text-lg">🤖</span>
+                            </div>
+                            <div>
+                                <h2 class="text-white font-semibold">Campus Assistant</h2>
+                                <p class="text-indigo-100 text-sm">Ask me anything about campus life!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-50">
+                        <div class="flex items-start space-x-3 fade-in">
+                            <div class="w-8 h-8 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-sm">🤖</span>
+                            </div>
+                            <div class="chat-bubble-bot text-white p-4 rounded-2xl rounded-tl-md max-w-md">
+                                <p class="text-sm">Hi there! I'm your Campus AI Assistant. I can help you with:</p>
+                                <ul class="text-sm mt-2 space-y-1">
+                                    <li>• Class schedules and registration</li>
+                                    <li>• Dining hall hours and menus</li>
+                                    <li>• Library services and study spaces</li>
+                                    <li>• Campus facilities and locations</li>
+                                    <li>• Administrative procedures</li>
+                                </ul>
+                                <p class="text-sm mt-2">What would you like to know?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="p-6 bg-white border-t border-gray-200">
+                        <div class="flex space-x-4">
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                placeholder="Ask me about campus services, schedules, or facilities..."
+                                class="flex-1 p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                onkeypress="handleKeyPress(event)"
+                            >
+                            <button 
+                                onclick="sendMessage()" 
+                                class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-4 rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 font-medium"
+                            >
+                                Send
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <button onclick="sendQuickQuery('What time does the library close?')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-gray-700 transition-colors">Library hours</button>
+                            <button onclick="sendQuickQuery('Show me today\'s menu')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-gray-700 transition-colors">Today's menu</button>
+                            <button onclick="sendQuickQuery('How do I drop a class?')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-gray-700 transition-colors">Drop class</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Campus database with comprehensive information
+        const campusDatabase = {
+            schedules: {
+                library: {
+                    monday_friday: "7:00 AM - 11:00 PM",
+                    saturday: "9:00 AM - 9:00 PM",
+                    sunday: "10:00 AM - 10:00 PM",
+                    finals_week: "24/7 access"
+                },
+                dining: {
+                    main_hall: "7:00 AM - 9:00 PM",
+                    student_union: "11:00 AM - 8:00 PM",
+                    coffee_shop: "6:30 AM - 6:00 PM",
+                    late_night: "8:00 PM - 2:00 AM"
+                },
+                fitness_center: "5:00 AM - 11:00 PM daily",
+                admin_offices: "8:00 AM - 5:00 PM (Mon-Fri)"
+            },
+            facilities: {
+                library: {
+                    location: "Central Campus, Building A",
+                    floors: 4,
+                    study_rooms: 24,
+                    computer_labs: 3,
+                    services: ["Research assistance", "Printing", "Book checkout", "Study spaces"]
+                },
+                fitness_center: {
+                    location: "Recreation Complex, East Campus",
+                    amenities: ["Cardio equipment", "Weight room", "Pool", "Basketball courts", "Rock climbing wall"],
+                    classes: ["Yoga", "Spin", "Zumba", "CrossFit"]
+                },
+                student_union: {
+                    location: "Central Campus",
+                    services: ["Dining", "Bookstore", "Student services", "Meeting rooms", "ATM"]
+                }
+            },
+            dining: {
+                today_menu: {
+                    breakfast: ["Pancakes", "Scrambled eggs", "Fresh fruit", "Yogurt", "Coffee"],
+                    lunch: ["Grilled chicken", "Vegetarian pasta", "Salad bar", "Soup of the day"],
+                    dinner: ["Pizza", "Stir-fry station", "Burgers", "Vegan options"]
+                },
+                dietary_options: ["Vegetarian", "Vegan", "Gluten-free", "Halal", "Kosher"]
+            },
+            administrative: {
+                registration: {
+                    process: "1. Meet with advisor 2. Select courses online 3. Pay tuition 4. Confirm enrollment",
+                    deadlines: "Early registration: Nov 15, Regular: Jan 10, Late: Jan 20",
+                    office: "Registrar's Office, Admin Building Room 102"
+                },
+                financial_aid: {
+                    office: "Financial Aid Office, Admin Building Room 205",
+                    hours: "8:00 AM - 4:30 PM (Mon-Fri)",
+                    services: ["FAFSA help", "Scholarship info", "Work-study programs"]
+                },
+                student_services: {
+                    counseling: "Student Wellness Center",
+                    career_services: "Career Development Office",
+                    disability_services: "Accessibility Services Office"
+                }
+            },
+            events: {
+                this_week: [
+                    { day: "Monday", event: "Study Skills Workshop", time: "7:00 PM", location: "Library Room 201" },
+                    { day: "Wednesday", event: "Career Fair", time: "10:00 AM - 4:00 PM", location: "Student Union" },
+                    { day: "Friday", event: "Movie Night", time: "8:00 PM", location: "Outdoor Amphitheater" },
+                    { day: "Saturday", event: "Farmers Market", time: "9:00 AM - 2:00 PM", location: "Campus Green" }
+                ]
+            }
+        };
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendQuickQuery(query) {
+            document.getElementById('messageInput').value = query;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate AI processing delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = generateResponse(message);
+                addMessage(response, 'bot');
+            }, 1500);
+        }
+
+        function addMessage(message, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start space-x-3 fade-in ${sender === 'user' ? 'justify-end' : ''}`;
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="chat-bubble-user text-white p-4 rounded-2xl rounded-tr-md max-w-md">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-sm">👤</span>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-sm">🤖</span>
+                    </div>
+                    <div class="chat-bubble-bot text-white p-4 rounded-2xl rounded-tl-md max-w-md">
+                        <div class="text-sm">${message}</div>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex items-start space-x-3';
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-sm">🤖</span>
+                </div>
+                <div class="bg-gray-300 p-4 rounded-2xl rounded-tl-md">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-500 rounded-full typing-indicator"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full typing-indicator" style="animation-delay: 0.2s;"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full typing-indicator" style="animation-delay: 0.4s;"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function generateResponse(message) {
+            const lowerMessage = message.toLowerCase();
+
+            // Library queries
+            if (lowerMessage.includes('library')) {
+                if (lowerMessage.includes('hours') || lowerMessage.includes('time') || lowerMessage.includes('close') || lowerMessage.includes('open')) {
+                    return `📚 <strong>Library Hours:</strong><br>
+                    • Monday-Friday: ${campusDatabase.schedules.library.monday_friday}<br>
+                    • Saturday: ${campusDatabase.schedules.library.saturday}<br>
+                    • Sunday: ${campusDatabase.schedules.library.sunday}<br>
+                    • Finals Week: ${campusDatabase.schedules.library.finals_week}<br><br>
+                    The library is located in ${campusDatabase.facilities.library.location}.`;
+                }
+                if (lowerMessage.includes('study room') || lowerMessage.includes('room')) {
+                    return `📖 <strong>Study Room Availability:</strong><br>
+                    We have ${campusDatabase.facilities.library.study_rooms} study rooms available. Current availability:<br>
+                    • Small rooms (2-4 people): 8 available<br>
+                    • Medium rooms (5-8 people): 3 available<br>
+                    • Large rooms (9-12 people): 2 available<br><br>
+                    You can reserve rooms online or at the front desk!`;
+                }
+                return `📚 <strong>Library Services:</strong><br>
+                Location: ${campusDatabase.facilities.library.location}<br>
+                Services: ${campusDatabase.facilities.library.services.join(', ')}<br>
+                Floors: ${campusDatabase.facilities.library.floors}<br>
+                Computer Labs: ${campusDatabase.facilities.library.computer_labs}`;
+            }
+
+            // Dining queries
+            if (lowerMessage.includes('dining') || lowerMessage.includes('food') || lowerMessage.includes('eat') || lowerMessage.includes('menu')) {
+                if (lowerMessage.includes('hours')) {
+                    return `🍽️ <strong>Dining Hours Today:</strong><br>
+                    • Main Dining Hall: ${campusDatabase.schedules.dining.main_hall}<br>
+                    • Student Union: ${campusDatabase.schedules.dining.student_union}<br>
+                    • Coffee Shop: ${campusDatabase.schedules.dining.coffee_shop}<br>
+                    • Late Night Dining: ${campusDatabase.schedules.dining.late_night}`;
+                }
+                if (lowerMessage.includes('menu') || lowerMessage.includes('today')) {
+                    return `🍕 <strong>Today's Menu:</strong><br>
+                    <strong>Breakfast:</strong> ${campusDatabase.dining.today_menu.breakfast.join(', ')}<br>
+                    <strong>Lunch:</strong> ${campusDatabase.dining.today_menu.lunch.join(', ')}<br>
+                    <strong>Dinner:</strong> ${campusDatabase.dining.today_menu.dinner.join(', ')}<br><br>
+                    <strong>Dietary Options:</strong> ${campusDatabase.dining.dietary_options.join(', ')}`;
+                }
+                return `🍽️ <strong>Dining Information:</strong><br>
+                We have multiple dining locations with various hours. Today's specials include fresh salads, grilled options, and vegetarian choices. All locations offer dietary accommodations including ${campusDatabase.dining.dietary_options.join(', ')}.`;
+            }
+
+            // Registration queries
+            if (lowerMessage.includes('register') || lowerMessage.includes('registration') || lowerMessage.includes('enroll')) {
+                return `📝 <strong>Class Registration Process:</strong><br>
+                ${campusDatabase.administrative.registration.process}<br><br>
+                <strong>Important Deadlines:</strong><br>
+                ${campusDatabase.administrative.registration.deadlines}<br><br>
+                <strong>Need Help?</strong> Visit the ${campusDatabase.administrative.registration.office}`;
+            }
+
+            // Drop class queries
+            if (lowerMessage.includes('drop') && lowerMessage.includes('class')) {
+                return `📋 <strong>How to Drop a Class:</strong><br>
+                1. Log into the student portal<br>
+                2. Go to 'My Schedule'<br>
+                3. Select the class you want to drop<br>
+                4. Click 'Drop Class' and confirm<br><br>
+                <strong>Important:</strong> Check the academic calendar for drop deadlines to avoid penalties. After the deadline, you may need to withdraw instead of drop.`;
+            }
+
+            // Fitness/gym queries
+            if (lowerMessage.includes('gym') || lowerMessage.includes('fitness') || lowerMessage.includes('workout') || lowerMessage.includes('exercise')) {
+                return `🏋️ <strong>Fitness Center Information:</strong><br>
+                <strong>Location:</strong> ${campusDatabase.facilities.fitness_center.location}<br>
+                <strong>Hours:</strong> ${campusDatabase.schedules.fitness_center}<br>
+                <strong>Amenities:</strong> ${campusDatabase.facilities.fitness_center.amenities.join(', ')}<br>
+                <strong>Classes:</strong> ${campusDatabase.facilities.fitness_center.classes.join(', ')}<br><br>
+                Bring your student ID for free access!`;
+            }
+
+            // Events queries
+            if (lowerMessage.includes('event') || lowerMessage.includes('happening') || lowerMessage.includes('activities')) {
+                let eventsText = `🎉 <strong>This Week's Events:</strong><br>`;
+                campusDatabase.events.this_week.forEach(event => {
+                    eventsText += `• <strong>${event.day}:</strong> ${event.event} at ${event.time} (${event.location})<br>`;
+                });
+                return eventsText + `<br>Check the student portal for more events and to RSVP!`;
+            }
+
+            // Financial aid queries
+            if (lowerMessage.includes('financial aid') || lowerMessage.includes('scholarship') || lowerMessage.includes('fafsa')) {
+                return `💰 <strong>Financial Aid Services:</strong><br>
+                <strong>Office:</strong> ${campusDatabase.administrative.financial_aid.office}<br>
+                <strong>Hours:</strong> ${campusDatabase.administrative.financial_aid.hours}<br>
+                <strong>Services:</strong> ${campusDatabase.administrative.financial_aid.services.join(', ')}<br><br>
+                Walk-ins welcome, or schedule an appointment online!`;
+            }
+
+            // Location/directions queries
+            if (lowerMessage.includes('where') || lowerMessage.includes('location') || lowerMessage.includes('find')) {
+                return `📍 <strong>Campus Locations:</strong><br>
+                • Library: ${campusDatabase.facilities.library.location}<br>
+                • Fitness Center: ${campusDatabase.facilities.fitness_center.location}<br>
+                • Student Union: ${campusDatabase.facilities.student_union.location}<br>
+                • Admin Offices: Admin Building<br><br>
+                Need specific directions? I can provide detailed walking directions to any campus building!`;
+            }
+
+            // Default response with helpful suggestions
+            return `🤖 I'd be happy to help! I can assist you with:<br><br>
+            📚 <strong>Library:</strong> Hours, study rooms, services<br>
+            🍽️ <strong>Dining:</strong> Hours, menus, locations<br>
+            📝 <strong>Registration:</strong> Class enrollment, deadlines<br>
+            🏋️ <strong>Facilities:</strong> Gym, student union, locations<br>
+            📋 <strong>Admin:</strong> Financial aid, student services<br>
+            🎉 <strong>Events:</strong> Campus activities and programs<br><br>
+            Try asking something like "What time does the library close?" or "Show me today's menu"!`;
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e599b3a7f3a7e7',t:'MTc1Nzc0NTA3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
